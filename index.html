@@ -3,12 +3,22 @@
 <title>Áudios para a Mel</title>
 <meta name="claude:search" content="Prévia de um site fofo de histórias em áudio. Dá para ouvir histórias, ver contadores de dias e anotar pedidos de novas histórias, em azul-noite e rosa.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2"></head><body><nav><a href="#inicio">Início</a><a href="#historias-2">Histórias 2</a><a href="#historias-3">Histórias 3</a><a href="#pedidos">Pedidos</a><a href="#atualizacoes">Novidades</a></nav><main>
+<link rel="stylesheet" href="style.css?v=3"></head><body><nav><a href="#inicio">Início</a><a href="#historias-2">Histórias 2</a><a href="#historias-3">Histórias 3</a><a href="#pedidos">Pedidos</a><a href="#atualizacoes">Novidades</a></nav><main>
 <header><h1>Áudios para a Mel</h1><p>Quando eu não estiver por perto, me escute aqui 💕</p>
 <div class="dias"><div><b id="a">0</b>dias nos conhecendo</div><div><b id="b">0</b>dias de namoro</div></div></header>
 <section id="inicio"><h2>Primeiras historinhas</h2></section>
 <section id="historias-2" hidden><h2>Histórias do coração</h2></section>
 <section id="historias-3" hidden><h2>Próximas histórias</h2></section>
-<section id="pedidos" hidden><h2>Qual história você quer ouvir?</h2><input id="t" placeholder="Nome da história" maxlength="100"><textarea id="d" rows="3" placeholder="Conta como você quer que ela seja"></textarea><button id="g">Guardar pedido</button><p id="m" role="status"></p><ul id="l"></ul></section>
+<section id="pedidos" hidden><h2>Pedidos de história</h2>
+<form id="entrar"><p>Entre para pedir e acompanhar suas histórias.</p>
+<input id="em" type="email" autocomplete="username" placeholder="E-mail" required>
+<input id="se" type="password" autocomplete="current-password" placeholder="Senha" required>
+<button type="submit">Entrar</button><p id="erro" role="alert"></p></form>
+<div id="area" hidden><p id="quem"></p>
+<input id="t" placeholder="Nome da história" maxlength="100">
+<textarea id="d" rows="3" placeholder="Conta como você quer que ela seja"></textarea>
+<button id="g" type="button">Enviar pedido</button><p id="m" role="status"></p>
+<ul id="l"></ul><button id="sair" type="button" class="sec">Sair</button></div></section>
 <section id="atualizacoes" hidden><h2>Atualizações</h2><ul><li>Menu novo no topo da página.</li><li>Página de pedidos, com o andamento de cada um.</li><li>Em breve: mais historinhas.</li></ul></section>
-</main><script src="script.js?v=2"></script></body></html>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js?v=3"></script></body></html>

@@ -6,9 +6,24 @@ for(const [id,L] of [['inicio',A],['historias-2',B]])for(const [n,i,s,tx] of L){
 for(let n=11;n<=14;n++){const c=document.createElement('article');c.innerHTML=`<h3>História ${n}, em breve</h3><p>Áudio: historia${n}.mp3<br>Capa: capa${n}.jpeg</p>`;sec('historias-3').append(c)}
 document.addEventListener('play',e=>document.querySelectorAll('audio').forEach(x=>x!==e.target&&x.pause()),true);
 const rota=()=>{let id=location.hash.slice(1);if(!document.querySelector('section[id="'+id+'"]'))id='inicio';document.querySelectorAll('section').forEach(x=>x.hidden=x.id!==id);document.querySelectorAll('nav a').forEach(x=>x.hash==='#'+id?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));document.querySelectorAll('audio').forEach(x=>x.pause());scrollTo(0,0)};onhashchange=rota;rota();
-let P=[];try{P=JSON.parse(localStorage.getItem('pedidos'))||[]}catch(e){}
-P=P.map(p=>typeof p==='string'?{x:p,ok:false}:p);
-const salva=()=>{try{localStorage.setItem('pedidos',JSON.stringify(P));return true}catch(e){return false}};
-const mostra=()=>{l.textContent='';for(const p of P){const i=document.createElement('li'),k=document.createElement('button');i.textContent=p.x;k.textContent=p.ok?'Pronto ✅':'Em andamento ⏳';k.onclick=()=>{p.ok=!p.ok;salva();mostra()};i.append(k);l.append(i)}};mostra();
-g.onclick=()=>{if(!t.value.trim()){m.textContent='Escreva o nome da história.';return}
-P.unshift({x:t.value.trim()+(d.value.trim()?'\n'+d.value.trim():''),ok:false});m.textContent=salva()?'Pedido guardado neste aparelho.':'Não consegui salvar neste aparelho.';t.value=d.value='';mostra()};
+const SB=supabase.createClient('https://qxuurhdqkkpyfcjosmcu.supabase.co','sb_publishable_Bz1nqBUMD8uL3D8GxT6zdA_qQl8RxKT');
+const DONO='brenoaleckgomesribeiro@gmail.com';
+const $=id=>document.getElementById(id);
+let eu=null;
+function estado(sessao){eu=sessao?sessao.user:null;$('entrar').hidden=!!eu;$('area').hidden=!eu;$('l').textContent='';
+if(eu){$('quem').textContent='Você entrou como '+eu.email;lista()}}
+async function lista(){const {data,error}=await SB.from('pedidos').select('*').order('criado_em',{ascending:false});
+const l=$('l');l.textContent='';if(error){$('m').textContent='Não consegui carregar os pedidos.';return}
+for(const p of data){const i=document.createElement('li');i.textContent=p.nome+(p.detalhes?'\n'+p.detalhes:'')+'\n'+(p.pronto?'Pronto ✅':'Em andamento ⏳');
+if(eu&&eu.email.toLowerCase()===DONO){const k=document.createElement('button');k.textContent=p.pronto?'Voltar para andamento':'Marcar como pronto';
+k.onclick=async()=>{const x=await SB.from('pedidos').update({pronto:!p.pronto}).eq('id',p.id);if(x.error)$('m').textContent='Não consegui atualizar.';lista()};i.append(k)}
+l.append(i)}}
+$('entrar').onsubmit=async e=>{e.preventDefault();$('erro').textContent='';
+const {error}=await SB.auth.signInWithPassword({email:$('em').value.trim(),password:$('se').value});
+if(error){$('erro').textContent='Não consegui entrar. Confira o e-mail, a senha e a internet.';return}$('se').value=''};
+$('sair').onclick=()=>SB.auth.signOut();
+$('g').onclick=async()=>{const nome=$('t').value.trim();if(!nome){$('m').textContent='Escreva o nome da história.';return}
+$('g').disabled=true;const {error}=await SB.from('pedidos').insert({nome,detalhes:$('d').value.trim()||null});$('g').disabled=false;
+if(error){$('m').textContent='Não consegui enviar. Tente de novo.';return}
+$('m').textContent='Pedido enviado!';$('t').value=$('d').value='';lista()};
+SB.auth.onAuthStateChange((_,sessao)=>setTimeout(()=>estado(sessao),0));
